@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+	"os"
+)
 
 var DefaultRules = map[string]string{
 	".jpg":  "Images",
@@ -18,8 +22,48 @@ var DefaultRules = map[string]string{
 	".rar":  "Archives",
 }
 
+type FileOrganizer struct {
+	sourceDir      string
+	rulesMap       map[string]string
+	processedFiles int
+	logFile        os.File
+}
+
+func NewFileOrganizer(sourceDir string) (*FileOrganizer, error) {
+	if sourceDir == "" {
+		return nil, fmt.Errorf("путь к исходной директории не указан")
+	}
+
+	info, err := os.Stat(sourceDir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, fmt.Errorf("директория %q не существует: %w", sourceDir, err)
+		}
+		return nil, fmt.Errorf("не удалось проверить путь %q: %w", sourceDir, err)
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("путь %q не является директорией", sourceDir)
+	}
+
+	return &FileOrganizer{
+		sourceDir: sourceDir,
+		rulesMap:  maps.Clone(DefaultRules),
+	}, nil
+}
+
 func main() {
-	for format, folder := range DefaultRules {
-		fmt.Printf("Расширение: %s-> Папка: %s\n", format, folder)
+	sourceDir := "."
+	if len(os.Args) > 1 {
+		sourceDir = os.Args[1]
+	}
+
+	organizer, err := NewFileOrganizer(sourceDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	for format, folder := range organizer.rulesMap {
+		fmt.Printf("Расширение: %s -> Папка: %s\n", format, folder)
 	}
 }
