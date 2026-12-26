@@ -26,7 +26,7 @@ type FileOrganizer struct {
 	sourceDir      string
 	rulesMap       map[string]string
 	processedFiles int
-	logFile        os.File
+	logFile        *os.File
 }
 
 func NewFileOrganizer(sourceDir string) (*FileOrganizer, error) {
