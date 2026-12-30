@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"maps"
 	"os"
-	"log"
 )
 
 var DefaultRules = map[string]string{
@@ -53,19 +53,34 @@ func NewFileOrganizer(sourceDir string) (*FileOrganizer, error) {
 }
 
 func (fo *FileOrganizer) initLog() error {
+	log_file, err := os.OpenFile("organizer.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return fmt.Errorf("ошибка при открытии файла: %w", err)
+	}
+	log.SetOutput(log_file)
+	log.SetFlags(log.LstdFlags)
+	fo.logFile = log_file
+	return nil
 
 }
 
-func (fo *FileOrganizer) logSuccess(message string){
-
+func (fo *FileOrganizer) logSuccess(message string) {
+	log.Printf("[SUCCESS] %s", message)
 }
 
-func (fo *FileOrganizer) logError(message string){
-
+func (fo *FileOrganizer) logError(message string) {
+	log.Printf("[ERROR] %s", message)
 }
 
-func (fo *FileOrganizer) Close() error{ 
-	
+func (fo *FileOrganizer) Close() error {
+	if fo.logFile == nil {
+		return nil
+	}
+	err := fo.logFile.Close()
+	if err != nil {
+		return fmt.Errorf("ошибка при закрытии файла: %w", err)
+	}
+	return nil
 }
 
 func main() {
@@ -79,6 +94,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	logError := organizer.initLog()
+	if logError != nil {
+		fmt.Errorf("ошибка при иннициалиации логгера: %w", logError)
+		os.Exit(1)
+	}
+	defer organizer.Close()
+	organizer.logSuccess("Логгер успешно иннициализирован!")
 
 	for format, folder := range organizer.rulesMap {
 		fmt.Printf("Расширение: %s -> Папка: %s\n", format, folder)
