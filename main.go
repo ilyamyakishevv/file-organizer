@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"log"
 )
 
 var DefaultRules = map[string]string{
@@ -49,6 +50,22 @@ func NewFileOrganizer(sourceDir string) (*FileOrganizer, error) {
 		sourceDir: sourceDir,
 		rulesMap:  maps.Clone(DefaultRules),
 	}, nil
+}
+
+func (fo *FileOrganizer) initLog() error {
+
+}
+
+func (fo *FileOrganizer) logSuccess(message string){
+
+}
+
+func (fo *FileOrganizer) logError(message string){
+
+}
+
+func (fo *FileOrganizer) Close() error{ 
+	
 }
 
 func main() {
