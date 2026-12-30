@@ -96,7 +96,7 @@ func main() {
 	}
 	logError := organizer.initLog()
 	if logError != nil {
-		fmt.Errorf("ошибка при иннициалиации логгера: %w", logError)
+		fmt.Fprintln(os.Stderr, logError)
 		os.Exit(1)
 	}
 	defer organizer.Close()
